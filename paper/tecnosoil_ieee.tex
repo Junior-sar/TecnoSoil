@@ -36,7 +36,7 @@
 \maketitle
 
 \begin{abstract}
-Muchos peque\~nos productores no conocen el estado de su suelo porque las estaciones comerciales son costosas. Este trabajo presenta TecnoSoil, un sistema de bajo costo que mide la humedad, la temperatura, el pH, la conductividad el\'ectrica y el contenido de nitr\'ogeno, f\'osforo y potasio del suelo con un sensor 7 en 1 por RS485 y protocolo Modbus RTU, la temperatura y la humedad del aire con un DHT22 y el nivel del tanque con un sensor ultras\'onico. Un microcontrolador ESP32-S3 con MicroPython adquiere los datos, acciona una bomba mediante un puente H y escribe en una pantalla LCD de 20$\times$4. Una aplicaci\'on de escritorio en Python, dise\~nada con programaci\'on orientada a objetos y PySide6, decide el riego por umbral de humedad, pausa el riego cuando falta agua y sugiere cultivos al comparar la lectura con una base de 37 especies. Frente a una referencia, el DHT22 se desvi\'o en promedio 0,58~$^\circ$C (2,24~\%) y el sensor ultras\'onico midi\'o 5,44~cm sobre un objeto a 5,4~cm, con un error medio de 0,74~\% y una desviaci\'on est\'andar de 0,018~cm en 84 lecturas. El enlace serie entreg\'o una lectura cada 2,27~s con un intervalo configurado de 2~s, y el software super\'o sus 33 pruebas unitarias. Los umbrales de f\'osforo y potasio se ajustaron con datos de fertilidad de suelos colombianos. Los resultados indican que el sistema es una base viable para monitorear el suelo a peque\~na escala, siempre que el sensor de nutrientes se calibre con an\'alisis de laboratorio.
+Muchos peque\~nos productores no conocen el estado de su suelo porque las estaciones comerciales son costosas. Este trabajo presenta TecnoSoil, un sistema de bajo costo que mide la humedad, la temperatura, el pH, la conductividad el\'ectrica y el contenido de nitr\'ogeno, f\'osforo y potasio del suelo con un sensor 7 en 1 por RS485 y protocolo Modbus RTU, la temperatura y la humedad del aire con un DHT22 y el nivel del tanque con un sensor ultras\'onico. Un microcontrolador ESP32-S3 con MicroPython adquiere los datos, acciona una bomba mediante un puente H y escribe en una pantalla LCD de 20$\times$4. Una aplicaci\'on de escritorio en Python, orientada a objetos y con PySide6, decide el riego por umbral de humedad, pausa el riego cuando falta agua y sugiere cultivos al comparar la lectura con una base de 37 especies. Frente a una referencia, el DHT22 se desvi\'o en promedio 0,58~$^\circ$C (2,24~\%) y el sensor ultras\'onico midi\'o 5,44~cm sobre un objeto a 5,4~cm, con un error medio de 0,74~\% y una desviaci\'on est\'andar de 0,018~cm en 84 lecturas. El periodo real de muestreo fue de 2,27~s frente a 2~s configurados, por los 272~ms de cada medici\'on del DHT22, y el software super\'o sus 33 pruebas unitarias. Los umbrales de f\'osforo y potasio se ajustaron con datos de fertilidad de suelos colombianos. Los resultados indican que el sistema es una base viable para monitorear el suelo a peque\~na escala, siempre que el sensor de nutrientes se calibre con an\'alisis de laboratorio.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -44,9 +44,9 @@ Agricultura de precisi\'on, Internet de las cosas, Modbus, programaci\'on orient
 \end{IEEEkeywords}
 
 \section{Introducci\'on}
-\IEEEPARstart{L}{a} presi\'on sobre los recursos de tierra y agua crece a la par con la demanda de alimentos, y la degradaci\'on del suelo reduce la capacidad productiva de muchas regiones agr\'icolas~\cite{fao2025}. En este contexto, conocer de forma continua la humedad, el pH y los nutrientes del suelo permite regar solo cuando hace falta y elegir cultivos acordes con el terreno. Sin embargo, la mayor\'ia de los peque\~nos productores todav\'ia decide con base en la experiencia o en an\'alisis de laboratorio espor\'adicos.
+\IEEEPARstart{L}{a} presi\'on sobre los recursos de tierra y agua crece a la par con la demanda de alimentos, y la degradaci\'on del suelo reduce la capacidad productiva de muchas regiones agr\'icolas~\cite{fao2025}. En este contexto, conocer de forma continua la humedad, el pH y los nutrientes del suelo permite regar solo cuando hace falta y elegir cultivos acordes con el terreno. Sin embargo, muchos peque\~nos productores todav\'ia deciden con base en la experiencia o en an\'alisis de laboratorio espor\'adicos, porque las estaciones comerciales y los an\'alisis frecuentes son costosos~\cite{lopez2022}.
 
-El Internet de las cosas (IoT) ha reducido el costo de estos sistemas. Las revisiones recientes describen nodos con microcontroladores de bajo costo, sensores capacitivos de humedad y enlaces inal\'ambricos que reemplazan equipos comerciales de cientos o miles de d\'olares~\cite{garcia2020,musa2024}. Varios trabajos validan sensores de humedad de menos de 10~USD~\cite{abdelmoneim2025cal,sheshadrivasan2025} y sistemas completos de riego por umbral~\cite{abba2019,abdelmoneim2025let}. Aun as\'i, persisten tres vac\'ios. Primero, los sensores de nutrientes baratos casi nunca se contrastan con el laboratorio, y cuando se hace, la correlaci\'on puede ser muy baja~\cite{estrada}. Segundo, muchas soluciones dependen de servicios en la nube o de aplicaciones m\'oviles cerradas, lo que dificulta adaptarlas. Tercero, pocos trabajos describen la arquitectura del software con el detalle suficiente para que otro grupo la extienda.
+El Internet de las cosas (IoT) ha reducido el costo de estos sistemas. Las revisiones recientes describen nodos con microcontroladores de bajo costo, sensores capacitivos de humedad y enlaces inal\'ambricos que reemplazan equipos comerciales de cientos o miles de d\'olares~\cite{garcia2020,musa2024}. Varios trabajos validan sensores de humedad de menos de 10~USD~\cite{abdelmoneim2025cal,sheshadrivasan2025} y sistemas completos de riego por umbral~\cite{abba2019,abdelmoneim2025let}. Aun as\'i, persisten tres vac\'ios. Primero, los sensores de nutrientes baratos rara vez se contrastan con el laboratorio, y cuando se hace, la correlaci\'on puede ser muy baja~\cite{estrada,baldi2026}. Segundo, varias de las soluciones revisadas dependen de servicios en la nube o de aplicaciones m\'oviles, lo que dificulta adaptarlas. Tercero, en los trabajos revisados la arquitectura del software se describe con menos detalle que el hardware, lo que dificulta que otro grupo la reutilice.
 
 Este art\'iculo presenta TecnoSoil, un sistema de monitoreo del suelo y riego autom\'atico construido con componentes comerciales y software abierto. Sus contribuciones son las siguientes:
 \begin{enumerate}
@@ -61,9 +61,9 @@ El resto del art\'iculo se organiza as\'i. La Secci\'on~II resume los trabajos r
 \section{Trabajos relacionados}
 Los sistemas de riego basados en IoT combinan sensores de suelo, de clima y de agua con nodos de bajo consumo y plataformas de visualizaci\'on~\cite{garcia2020}. Abba \textit{et al.}~\cite{abba2019} construyeron una interfaz aut\'onoma de bajo costo que enciende una bomba seg\'un la humedad, con un costo de 79~USD. Tsiropoulos \textit{et al.}~\cite{tsiropoulos2022} programaron el riego con el modelo FAO56 y lograron 210 d\'ias de autonom\'ia energ\'etica. Abdelmoneim \textit{et al.}~\cite{abdelmoneim2025let} mostraron con ESP32 y sensores capacitivos que el riego por humedad del suelo usa 28,8~\% menos agua que el riego por clima, con un nodo de unos 62~USD.
 
-En cuanto a la comunicaci\'on, Dafonte \textit{et al.}~\cite{dafonte2024} enlazaron nodos ESP32 por LoRa con una p\'erdida de mensajes de 0,02~\%, Zhang \textit{et al.}~\cite{zhang2025} alcanzaron 4~km con LoRa y decisi\'on en el borde, y Ou \textit{et al.}~\cite{ou2025} usaron NB-IoT con un 95,87~\% de datos recibidos en 84 d\'ias. Para el nivel de agua, Borankulova \textit{et al.}~\cite{borankulova2025} emplearon un sensor ultras\'onico con precisi\'on de 1 a 2~cm en un canal de riego.
+En cuanto a la comunicaci\'on, Dafonte \textit{et al.}~\cite{dafonte2024} enlazaron nodos ESP32 por LoRa con una p\'erdida de mensajes de 0,02~\%, Zhang \textit{et al.}~\cite{zhang2025} alcanzaron 4~km con LoRa y decisi\'on en el borde, y Ou \textit{et al.}~\cite{ou2025} usaron NB-IoT con un 95,87~\% de datos recibidos en 84 d\'ias. Para el nivel de agua, Borankulova \textit{et al.}~\cite{borankulova2025} emplearon un sensor ultras\'onico con precisi\'on de 1 a 2~cm en un canal de riego, y Jan \textit{et al.}~\cite{jan2022} revisaron las soluciones IoT para tanques y se\~nalaron que los sensores ultras\'onicos como el HC-SR04 ofrecen mejor resoluci\'on que los de contacto. L\'opez \textit{et al.}~\cite{lopez2022} construyeron un registrador de bajo consumo para el nivel fre\'atico y la humedad del suelo que cost\'o unos 105~USD, frente a 800 a 1000~USD de una estaci\'on comercial, y Comegna \textit{et al.}~\cite{comegna2024} midieron con un ESP32 la humedad y el potencial m\'atrico en el perfil del suelo con un error porcentual absoluto medio de 1,14 a 1,69~\% tras calibrar.
 
-Sobre nutrientes, Postolache \textit{et al.}~\cite{postolache2023} leyeron un sensor NPK por RS485 a 4800~baudios con un MAX485 y una aplicaci\'on m\'ovil, y Bristow \textit{et al.}~\cite{bristow2022} validaron electrodos de nitrato frente al laboratorio con $R^2 = 0{,}82$. Armando \textit{et al.}~\cite{armando2025} filtraron con Kalman las lecturas de un sensor 7 en 1 en una Raspberry Pi. En la recomendaci\'on de cultivos predominan los modelos de aprendizaje autom\'atico entrenados con bases de datos de suelo~\cite{musanase2023,saha2025}, que exigen datos etiquetados de la regi\'on.
+Sobre nutrientes, Postolache \textit{et al.}~\cite{postolache2023} leyeron un sensor NPK por RS485 a 4800~baudios con un MAX485 y una aplicaci\'on m\'ovil, y Bristow \textit{et al.}~\cite{bristow2022} validaron electrodos de nitrato frente al laboratorio con $R^2 = 0{,}82$. Armando \textit{et al.}~\cite{armando2025} filtraron con Kalman las lecturas de un sensor 7 en 1 en una Raspberry Pi. En cambio, Baldi \textit{et al.}~\cite{baldi2026} compararon sondas electroqu\'imicas de NPK, entre ellas una 7 en 1, con an\'alisis de laboratorio en invernadero y en campo, y no hallaron correlaci\'on significativa en ninguno de los tres nutrientes. En la recomendaci\'on de cultivos predominan los modelos de aprendizaje autom\'atico entrenados con bases de datos de suelo~\cite{musanase2023,saha2025}, que exigen datos etiquetados de la regi\'on. Una alternativa sin entrenamiento son las bases de requerimientos por especie, como ECOCROP de la FAO, que da intervalos m\'inimos y m\'aximos de temperatura, precipitaci\'on y pH del suelo para m\'as de 2500 especies~\cite{ecocrop}.
 
 La Tabla~\ref{tab:comparacion} compara estos trabajos con TecnoSoil. La diferencia principal es que TecnoSoil re\'une en un solo sistema la lectura Modbus del suelo, el riego con pausa por nivel de agua, una interfaz local sin nube y una sugerencia de cultivos explicable por reglas.
 
@@ -73,15 +73,16 @@ La Tabla~\ref{tab:comparacion} compara estos trabajos con TecnoSoil. La diferenc
 \label{tab:comparacion}
 \begin{tabular}{@{}llllll@{}}
 \toprule
-Trabajo & Controlador & Variables medidas & Interfaz & Riego & Sugerencia de cultivos \\
+Trabajo & Controlador & Variables medidas & Interfaz & Riego & Sugerencia \\
 \midrule
-\cite{abba2019} & Arduino & Humedad del suelo & Plataforma IoT & Umbral & No \\
-\cite{tsiropoulos2022} & Arduino & Humedad, calidad del agua, clima & Plataforma IoT & FAO56 & No \\
+\cite{abba2019} & Arduino & Humedad del suelo & Registro y control remoto & Umbral & No \\
+\cite{tsiropoulos2022} & Arduino & Humedad, calidad del agua, clima & -- & FAO56 & No \\
 \cite{postolache2023} & Nodo + MAX485 & NPK, pH, CE, humedad, temperatura & App m\'ovil & No & No \\
 \cite{dafonte2024} & ESP32 + LoRa & Humedad y potencial m\'atrico & Servidor FTP & No & No \\
-\cite{abdelmoneim2025let} & ESP32 & Humedad del suelo & Plataforma IoT & Umbral & No \\
-\cite{ou2025} & Nodo NB-IoT & Suelo y clima & Nube y app & Predicci\'on & No \\
-\cite{saha2025} & Microcontrolador & Suelo (NPK, pH, humedad) & App & L\'ogica difusa & S\'i (aprendizaje autom\'atico) \\
+\cite{comegna2024} & ESP32 & Humedad, potencial, temperatura & -- & No & No \\
+\cite{abdelmoneim2025let} & ESP32 & Humedad del suelo & -- & Por humedad & No \\
+\cite{ou2025} & Nodo NB-IoT & Suelo y clima & Nube y app & No (predice humedad) & No \\
+\cite{saha2025} & -- & Sensores de suelo & App & L\'ogica difusa & S\'i (aprendizaje autom.) \\
 TecnoSoil & ESP32-S3 & Suelo 7 en 1, aire, nivel del tanque & Escritorio local y LCD & Umbral con pausa & S\'i (reglas, 37 cultivos) \\
 \bottomrule
 \end{tabular}
@@ -132,15 +133,15 @@ y el nivel del tanque se expresa en porcentaje como
 N = \frac{H - \min(d, H)}{H - h_{\mathrm{lleno}}}\times 100~\%,
 \label{eq:nivel}
 \end{equation}
-donde $H$ es la altura del tanque y $h_{\mathrm{lleno}}$ la distancia al sensor con el tanque lleno. El resultado se limita al intervalo de 0 a 100~\%.
+donde $H$ es la altura del tanque y $h_{\mathrm{lleno}}$ la distancia al sensor con el tanque lleno. El resultado se limita al intervalo de 0 a 100~\%. La placa espera el eco hasta 30~ms, lo que equivale a unos 5~m, y descarta los pulsos de menos de 117~$\mu$s, que corresponden a menos de 2~cm y est\'an por debajo del alcance m\'inimo del sensor~\cite{hcsr04}. Cuando no hay eco v\'alido, la aplicaci\'on reporta un nivel de 0~\%, de modo que una falla del sensor nunca se interpreta como un tanque lleno. La velocidad del sonido de \eqref{eq:distancia} corresponde a unos 20~$^\circ$C; como esa velocidad crece con la temperatura del aire~\cite{li2024}, el efecto se discute en la Secci\'on~V.
 
-La bomba sumergible de 5~V se acciona con un puente H L298N~\cite{l298}. La placa recibe la orden como IN1, IN2 y porcentaje de PWM, y la aplica en los GPIO~21, 47 y 15. Por seguridad, el programa de la placa apaga la bomba si pasan 10~s sin \'ordenes del computador o si el programa se detiene. La pantalla LCD de 20$\times$4 con adaptador PCF8574 usa el bus I$^2$C en los GPIO~8 y 9. La Fig.~\ref{fig:fotos} muestra el montaje.
+La bomba de 5~V se acciona con un puente H L298N~\cite{l298}. La placa recibe la orden como IN1, IN2 y porcentaje de PWM, y la aplica en los GPIO~21, 47 y 15; el PWM de ENA trabaja a 1~kHz. Como la bomba tiene polaridad, una constante del programa (\texttt{INVERTIR\_GIRO}) intercambia IN1 e IN2 sin tocar el cableado. Por seguridad, el programa de la placa apaga la bomba si pasan 10~s sin \'ordenes del computador o si el programa se detiene. La pantalla LCD de 20$\times$4 con adaptador PCF8574 usa el bus I$^2$C en los GPIO~8 y 9 a 100~kHz. Al arrancar, el programa busca la pantalla en las direcciones 0x27 y 0x3F, y antes de cada escritura repite la secuencia de inicio en modo de 4~bits; as\'i, si un ruido, por ejemplo el arranque de la bomba, desincroniza la pantalla, esta se recupera en la siguiente escritura en lugar de mostrar caracteres err\'oneos. Si la pantalla deja de responder, el programa deja de escribirle y sigue midiendo. La Fig.~\ref{fig:fotos} muestra el montaje.
 
 \begin{table}[!t]
 \centering
 \caption{Componentes y conexiones con el ESP32-S3}
 \label{tab:hardware}
-\begin{tabular}{@{}p{2.2cm}p{1.6cm}p{3.6cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
 \toprule
 Componente & Interfaz & Conexi\'on \\
 \midrule
@@ -177,19 +178,45 @@ Registro & Variable & Escala & Unidad \\
 \includegraphics[width=0.49\columnwidth]{figuras/montaje.jpg}\hfill
 \includegraphics[width=0.49\columnwidth,trim=250 0 250 0,clip]{figuras/maceta.jpg}\\[1mm]
 {\scriptsize (a)\hspace{0.45\columnwidth}(b)}
-\caption{Prototipo. (a) ESP32-S3, MAX485, puente H L298N y bomba en la caja del montaje. (b) Sensor de suelo en la maceta y pantalla LCD.}
+\caption{Prototipo. (a) ESP32-S3, MAX485, puente H L298N y bomba en la caja del montaje. (b) Montaje en uso junto a la planta.}
 \label{fig:fotos}
 \end{figure}
 
 \subsection{Programa de la placa}
-La placa ejecuta un programa en MicroPython~\cite{micropython} que el computador le env\'ia al conectarse, de modo que no hace falta guardarlo en la memoria. En cada ciclo lee el DHT22, mide la distancia, consulta los siete registros del sensor de suelo y publica una l\'inea JSON con las claves \texttt{t}, \texttt{h}, \texttt{d}, \texttt{s} y el estado de la bomba. Entre ciclos atiende las \'ordenes del computador, que tambi\'en llegan en JSON: \texttt{\{"m": [IN1, IN2, PWM]\}} para la bomba y \texttt{\{"l": [4 filas]\}} para la pantalla.
+La placa ejecuta un programa en MicroPython~\cite{micropython} de unas 190 l\'ineas que el computador le env\'ia al conectarse, de modo que no hace falta guardarlo en la memoria. Para ello, la aplicaci\'on detiene lo que est\'e corriendo con Ctrl-C, entra al modo REPL ``crudo'' con Ctrl-A, env\'ia el c\'odigo en bloques de 128~bytes y lo ejecuta con Ctrl-D~\cite{repl}. As\'i, la versi\'on del programa de la placa siempre coincide con la de la aplicaci\'on.
 
-Cada respuesta Modbus se valida con su CRC-16 (polinomio 0xA001)~\cite{modbus}. Si la trama llega incompleta o con el CRC da\~nado, la lectura completa se marca como inv\'alida y el sistema no la usa para regar ni para sugerir cultivos.
+En cada ciclo, la placa lee el DHT22, mide la distancia, consulta el sensor de suelo y publica una l\'inea JSON; luego atiende durante 2~s las \'ordenes que lleguen. La Tabla~\ref{tab:protocolo} resume los mensajes. Un ejemplo de l\'inea es \texttt{\{"t": 27.5, "h": 55.0, "d": 5.44, "s": [452, 262, 480, 65, 48, 26, 182], "lcd": true, "m": [0, 0, 0]\}}, donde \texttt{s} lleva los siete registros sin escalar y \texttt{null} indica una lectura fallida. El escalado se hace en el computador, para que la l\'ogica de conversi\'on est\'e en un solo lugar.
+
+\begin{table}[!t]
+\centering
+\caption{Mensajes JSON entre la placa y el computador}
+\label{tab:protocolo}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\toprule
+Sentido & Clave & Contenido \\
+\midrule
+Placa a PC & \texttt{t}, \texttt{h} & Temperatura ($^\circ$C) y humedad relativa (\%) del DHT22 \\
+ & \texttt{d} & Distancia del HC-SR04 (cm) \\
+ & \texttt{s} & Siete registros Modbus crudos \\
+ & \texttt{lcd}, \texttt{m} & Si la LCD responde y estado de la bomba [IN1, IN2, \% PWM] \\
+PC a placa & \texttt{m} & [IN1, IN2, \% PWM]: sentido de giro y porcentaje de PWM (0 a 100) \\
+ & \texttt{l} & Lista con las 4 filas de la LCD, 20 caracteres por fila \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para el sensor de suelo, la placa env\'ia una sola consulta con la funci\'on 0x03 que pide los siete registros desde la direcci\'on 0: \texttt{01 03 00 00 00 07} m\'as dos bytes de CRC-16 (polinomio 0xA001)~\cite{modbus}. Mientras transmite, la l\'inea DE/RE est\'a en alto; la placa calcula el tiempo de los 8~bytes a 4800~baudios, con 11~bits por byte, unos 18~ms, espera 200~$\mu$s m\'as y pasa a recepci\'on. La respuesta esperada tiene 19~bytes: direcci\'on, funci\'on, la cantidad de bytes (14), los siete valores de 16~bits y el CRC. Como al cambiar de sentido pueden llegar bytes espurios, el programa busca la cabecera \texttt{01 03 0E} dentro de lo recibido y toma los 19~bytes desde ah\'i. Si el CRC no coincide o no llega una respuesta completa en 1~s, la lectura se devuelve como \texttt{null}; en el computador se convierte en una lectura marcada como inv\'alida, que no se usa para regar ni para sugerir cultivos. Los valores se interpretan con signo, porque la temperatura del suelo puede ser negativa.
+
+La comunicaci\'on tiene dos protecciones contra fallas. La aplicaci\'on repite la orden de la bomba cada 3~s, y la placa la apaga si pasan 10~s sin \'ordenes, por ejemplo si se cierra la aplicaci\'on o se desconecta el cable. Adem\'as, la aplicaci\'on considera perdida la conexi\'on si pasan 12~s sin recibir datos, y el programa de la placa apaga la bomba en un bloque \texttt{finally} ante cualquier error. Al conectarse, la aplicaci\'on busca el puerto por el identificador USB del fabricante, tanto del USB nativo del ESP32-S3 como del conversor serie de la placa, y desactiva las l\'ineas DTR y RTS para no reiniciarla.
 
 \subsection{Aplicaci\'on de escritorio}
 La aplicaci\'on separa la l\'ogica (\texttt{compu\_int.py}) de la presentaci\'on (\texttt{interfaz\_tecnosoil.py}). La Fig.~\ref{fig:clases} resume el diagrama de clases. Las lecturas se modelan con clases de datos (\texttt{LecturaSuelo}, \texttt{LecturaAmbiente}). Los sensores heredan de una clase abstracta \texttt{Sensor} con el m\'etodo \texttt{leer()}~\cite{python}. La clase \texttt{SensorSuelo} implementa el recorrido de los siete registros y la escala, y sus subclases solo definen c\'omo leer un registro: por Modbus, por el ESP32 o de forma simulada. Del mismo modo, la pantalla y el canal de comunicaci\'on son interfaces abstractas con versiones para consola, para la ventana y para la LCD f\'isica.
 
-Gracias a este dise\~no, la interfaz reutiliza las clases de la l\'ogica por herencia y por inyecci\'on de dependencias, sin modificarlas. Por ejemplo, \texttt{ControladorRiegoGUI} extiende \texttt{ControladorRiego} con el estado ``Pausada'', y \texttt{SistemaGUI} recibe ya construidos los sensores, el motor y la pantalla. Un modo de suelo ``Simulado'', identificado como tal en la ventana, permite hacer demostraciones sin tierra.
+Gracias a este dise\~no, la interfaz reutiliza las clases de la l\'ogica por herencia y por inyecci\'on de dependencias, sin modificarlas. Por ejemplo, \texttt{ControladorRiegoGUI} extiende \texttt{ControladorRiego} con el estado ``Pausada'', y \texttt{SistemaGUI} recibe ya construidos los sensores, el motor y la pantalla. Un modo de suelo ``Simulado'', identificado como tal en la ventana, permite hacer demostraciones sin tierra; sus valores parten de un suelo agr\'icola t\'ipico (humedad de 45,2~\%, pH de 6,5) y cambian poco a poco con un paseo aleatorio acotado, para que no salten de forma irreal entre lecturas.
+
+Las clases de los sensores tambi\'en filtran los datos. \texttt{SensorDHT11}, del que hereda la versi\'on del DHT22, consulta el sensor como m\'aximo cada 2~s y descarta temperaturas fuera de 0 a 60~$^\circ$C o humedades fuera de 0 a 100~\%, conservando la \'ultima lectura buena. Una lectura de suelo fallida se representa con el valor $-99$ en todos los campos y una propiedad \texttt{es\_valida} falsa, de modo que el resto del programa la reconoce sin comparar n\'umeros. Cuando la lectura no es v\'alida, la ventana muestra ``sin datos'' y la LCD indica que el sensor no responde, en lugar de presentar $-99$ como si fuera una medida.
+
+Cada ciclo de la aplicaci\'on tiene cuatro pasos, que corresponden a las pantallas de la LCD: ambiente y agua (3~s), suelo f\'isico (3~s), NPK (2~s) y sugerencias (2,5~s). Un ciclo completo dura, por tanto, unos 10,5~s m\'as el tiempo de un eventual riego, mientras que la placa sigue enviando lecturas cada 2~s; la aplicaci\'on usa siempre la \'ultima recibida.
 
 \begin{figure}[!t]
 \centering
@@ -230,7 +257,7 @@ Gracias a este dise\~no, la interfaz reutiliza las clases de la l\'ogica por her
 \label{fig:clases}
 \end{figure}
 
-La ventana se construy\'o con PySide6~\cite{pyside6} (Fig.~\ref{fig:interfaz}). Muestra el ambiente, el nivel de agua, las siete variables del suelo, los cultivos sugeridos, una r\'eplica de la LCD y el diagrama de estados en vivo (Inactiva, Leyendo propiedades, Regando y Pausada). Tambi\'en permite ajustar el umbral de riego, el tiempo de riego y el nivel m\'inimo de agua, controlar la bomba a mano, ver las tramas enviadas y recibidas, graficar tendencias y exportar las lecturas a CSV. El ciclo de lectura corre en un \texttt{QThread} para que la ventana no se congele, y la comunicaci\'on serie usa pySerial~\cite{pyserial}.
+La ventana se construy\'o con PySide6~\cite{pyside6} (Fig.~\ref{fig:interfaz}). Muestra el ambiente, el nivel de agua, las siete variables del suelo, los cultivos sugeridos, una r\'eplica de la LCD y el diagrama de estados en vivo (Inactiva, Leyendo propiedades, Regando y Pausada). Tambi\'en permite ajustar el umbral de riego, el tiempo de riego y el nivel m\'inimo de agua, controlar la bomba a mano, ver las tramas enviadas y recibidas, graficar tendencias y exportar las lecturas a CSV con la fecha, las variables de ambiente, la distancia, las siete variables del suelo y los cultivos sugeridos. El ciclo de lectura corre en un \texttt{QThread} para que la ventana no se congele, y la comunicaci\'on serie usa pySerial~\cite{pyserial}.
 
 \begin{figure*}[!t]
 \centering
@@ -274,21 +301,40 @@ La Fig.~\ref{fig:flujo} muestra el ciclo de control. El sistema riega cuando la 
 \end{figure}
 
 \subsection{Sugerencia de cultivos}
-La base contiene 37 cultivos. Cada uno se describe con rangos de temperatura del suelo, humedad y pH, y con m\'inimos de nitr\'ogeno, f\'osforo y potasio. Un cultivo es compatible si las tres variables f\'isicas caen dentro de su rango y los tres nutrientes alcanzan su m\'inimo; el sistema muestra hasta tres compatibles, uno por fila de la LCD. Este enfoque por reglas es transparente: el usuario puede ver en la pesta\~na ``Base de cultivos'' por qu\'e un cultivo se sugiere o no.
+La base contiene 37 cultivos. Cada uno se describe con rangos de temperatura del suelo, humedad y pH, y con m\'inimos de nitr\'ogeno, f\'osforo y potasio. Un cultivo es compatible si las tres variables f\'isicas caen dentro de su rango y los tres nutrientes alcanzan su m\'inimo; el sistema muestra hasta tres compatibles, uno por fila de la LCD. Este enfoque por reglas es transparente: la pesta\~na ``Base de cultivos'' muestra los rangos y m\'inimos de cada cultivo junto a la lectura actual y resalta en verde los compatibles, de modo que el usuario puede comparar los valores por s\'i mismo.
 
-Los m\'inimos de f\'osforo y potasio de siete cultivos (tomate, frijol, ma\'iz, pimiento, \~name, berenjena y calabaza) se revisaron con fuentes agron\'omicas. Cenicaf\'e clasifica como bajo un f\'osforo disponible de 10~mg/kg o menos y como alto uno mayor de 30~mg/kg, y como bajo un potasio de 0,2~cmol/kg o menos y como alto uno mayor de 0,8~cmol/kg~\cite{cenicafe}. Otras tablas de referencia coinciden en el caso del f\'osforo~\cite{magyp,udel}. Con 1~cmol/kg de potasio equivalente a unos 391~mg/kg, esos cultivos quedaron con m\'inimos de 20~mg/kg de f\'osforo y 156~mg/kg (0,4~cmol/kg) de potasio, que corresponden a un nivel adecuado y no al m\'aximo de la escala.
+Los m\'inimos de f\'osforo y potasio de siete cultivos (tomate, frijol, ma\'iz, pimiento, \~name, berenjena y calabaza) se revisaron con fuentes agron\'omicas. Cenicaf\'e clasifica como bajo un f\'osforo disponible de 10~mg/kg o menos y como alto uno mayor de 30~mg/kg, y como bajo un potasio de 0,2~cmol/kg o menos y como alto uno mayor de 0,8~cmol/kg~\cite{cenicafe}. Otras tablas de referencia coinciden en el caso del f\'osforo~\cite{magyp,udel}. Con 1~cmol/kg de potasio equivalente a unos 391~mg/kg, esos cultivos quedaron con m\'inimos de 20~mg/kg de f\'osforo y 156~mg/kg (0,4~cmol/kg) de potasio, que corresponden a un nivel adecuado y no al m\'aximo de la escala. En la base, el NPK se define solo con un m\'inimo, mientras que la temperatura, la humedad y el pH tienen l\'imite inferior y superior. Los dem\'as rangos de la base no tienen todav\'ia una fuente documentada, lo que se trata como una limitaci\'on en la Secci\'on~\ref{sec:limitaciones}.
 
 \section{Metodolog\'ia de pruebas}
 
 \subsection{Pruebas unitarias}
-El software se verific\'o con 33 pruebas unitarias escritas con \texttt{unittest}~\cite{python}, que no requieren la placa. Cubren los modelos y la base de cultivos (5 pruebas), los sensores, incluida la verificaci\'on del CRC y la escala de registros (8), el motor y la bomba (6), la pantalla (2), la comunicaci\'on con el ESP32 (6), el controlador de riego (3) y la interfaz (3).
+El software se verific\'o con 33 pruebas unitarias escritas con \texttt{unittest}~\cite{python}, que no requieren la placa. La Tabla~\ref{tab:pruebas} las agrupa por componente. Las pruebas usan objetos falsos: una conexi\'on que reemplaza a la placa, devuelve una lectura fija y guarda las \'ordenes recibidas, y un puerto serie que guarda lo escrito. Las del riego reemplazan la espera con \texttt{unittest.mock}, de modo que las 33 pruebas se ejecutan en menos de un segundo y sin hardware, y las de la interfaz crean una aplicaci\'on Qt sin abrir ventanas.
+
+\begin{table}[!t]
+\centering
+\caption{Pruebas unitarias por componente}
+\label{tab:pruebas}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.8cm}c>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\toprule
+Grupo & N.\textsuperscript{o} & Qu\'e verifican \\
+\midrule
+Modelos y cultivos & 5 & Bordes de los rangos, lectura con error no v\'alida, compatibilidad, m\'aximo de tres sugerencias, suelo sin compatibles \\
+Sensores & 8 & DHT fuera de rango y sin dato, porcentaje de nivel, nivel sin eco igual a 0~\%, escala de registros, suelo sin respuesta, simulado realista, CRC-16 de la trama est\'andar \\
+Motor y bomba & 6 & L\'imite del PWM, avance y parada, potencia de la bomba, comandos, env\'io a la placa y modo simulado \\
+Pantalla & 2 & Reenv\'io a la LCD f\'isica y recorte a 20 caracteres \\
+Enlace con el ESP32 & 6 & Orden de bomba y su l\'imite, orden de LCD, primera l\'inea \texttt{OK}, error de la placa, p\'erdida de datos \\
+Riego & 3 & Riega y apaga con humedad baja, no riega con humedad adecuada ni con el sensor en error \\
+Interfaz & 3 & LCD real, bomba real y pausa con poca agua \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Caracterizaci\'on de los sensores}
-Las pruebas se hicieron en interiores el 17 de noviembre de 2026, con la placa conectada por USB al computador. Las lecturas se registraron en CSV con la hora y el tiempo transcurrido.
+Las pruebas se hicieron el 17 de noviembre de 2026 con la placa conectada por USB a un computador con Windows~11. Las lecturas se registraron en CSV con la hora y el tiempo transcurrido. Para estas pruebas se us\'o un programa de la placa que solo lee el sensor bajo prueba y lo env\'ia en JSON, de modo que el intervalo medido no incluye la consulta Modbus.
 
-\textit{DHT22:} se tomaron cinco lecturas cada 2,5~s con el DHT22 y el sensor 7 en 1 al aire, uno junto al otro, y se us\'o la temperatura del sensor 7 en 1 como referencia. Despu\'es se registraron 3~min continuos con un intervalo de 2~s; a los 30~s se sopl\'o el sensor y a los 90~s se sostuvo entre los dedos, para observar su respuesta.
+\textit{DHT22:} se tomaron cinco lecturas cada 2,5~s con el DHT22 y el sensor 7 en 1 al aire, uno junto al otro, y se us\'o la temperatura del sensor 7 en 1 como referencia. Despu\'es se registraron 3~min continuos con un intervalo de 2~s. Durante el registro se sopl\'o el sensor y luego se sostuvo entre los dedos, para observar su respuesta; el procedimiento fijaba estos est\'imulos hacia los 30 y 90~s, pero en el an\'alisis se ubicaron a partir de los datos. Por \'ultimo, para revisar el intervalo m\'inimo entre lecturas, se tomaron diez lecturas con intervalos de 2; 1; 0,5 y 0,2~s y se midi\'o el tiempo de cada medici\'on.
 
-\textit{HC-SR04:} se registraron 3~min con un intervalo de 1~s y el promedio de tres mediciones por lectura. Durante la primera parte se movi\'o la mano frente al sensor, y en la segunda se dej\'o un objeto quieto a 5,4~cm, medidos con una resoluci\'on de 0,1~cm.
+\textit{HC-SR04:} se registraron 3~min con un intervalo de 1~s y el promedio de tres mediciones por lectura. Durante la primera parte se acerc\'o y alej\'o la mano frente al sensor; en el tramo final, desde los 84~s, el objeto qued\'o quieto frente al sensor. La referencia es la distancia del frente del sensor al objeto, 5,4~cm, confirmada por el grupo en el montaje con una resoluci\'on de 0,1~cm.
 
 En ambos casos el error relativo se calcul\'o como
 \begin{equation}
@@ -299,26 +345,31 @@ e = \frac{|x_{\mathrm{medido}} - x_{\mathrm{ref}}|}{x_{\mathrm{ref}}}\times 100~
 \section{Resultados y discusi\'on}
 
 \subsection{Software}
-Las 33 pruebas unitarias pasaron en Python~3 con PySide6~6.12. Las pruebas confirman, entre otros casos, que una trama Modbus con CRC da\~nado se descarta, que la bomba no se enciende con el sensor en error ni con poca agua, y que el PWM se limita a su valor m\'aximo.
+Las 33 pruebas unitarias pasaron en Python~3.13 con PySide6~6.12 en menos de un segundo. Entre otros casos, confirman que el CRC-16 de la trama de consulta est\'andar (\texttt{01 03 00 00 00 01}) es \texttt{84 0A}, que una lectura de suelo sin respuesta se marca como inv\'alida, que la bomba no se enciende con el sensor en error ni con poca agua, que se apaga despu\'es de regar y que el PWM se limita a su valor m\'aximo. Las pruebas no cubren todav\'ia el rechazo de una trama con CRC da\~nado en el programa de la placa, que se revis\'o solo en el c\'odigo.
 
-\subsection{Sensores}
-La Tabla~\ref{tab:resultados} resume las mediciones. El DHT22 marc\'o 26,50~$^\circ$C en promedio frente a 25,92~$^\circ$C de la referencia, es decir, una diferencia de 0,58~$^\circ$C y un error medio de 2,24~\%. La diferencia es constante, por lo que puede corregirse con un desplazamiento. Debe tenerse en cuenta que la referencia es otro sensor de bajo costo y no un term\'ometro calibrado.
+\subsection{Sensor de ambiente}
+La Tabla~\ref{tab:resultados} resume las mediciones. El DHT22 marc\'o 26,50~$^\circ$C en promedio frente a 25,92~$^\circ$C de la referencia, es decir, una diferencia de 0,58~$^\circ$C y un error medio de 2,24~\%. La diferencia es sistem\'atica: el DHT22 marc\'o m\'as que la referencia en las cinco lecturas. Con tan pocas lecturas no se puede afirmar que sea constante, pero sugiere que una correcci\'on por desplazamiento ser\'ia suficiente. Debe tenerse en cuenta que la referencia es otro sensor de bajo costo y no un term\'ometro calibrado; de hecho, la referencia vari\'o entre 25,7 y 26,7~$^\circ$C mientras el DHT22 se mantuvo en 26,5~$^\circ$C, de modo que parte de la diferencia puede venir de la referencia.
 
-En el registro continuo (Fig.~\ref{fig:dht}), la temperatura se mantuvo entre 27,3 y 29,9~$^\circ$C y la humedad relativa entre 49,2 y 78,9~\%. El soplo elev\'o la humedad de forma inmediata y el contacto con los dedos subi\'o la temperatura de manera gradual, lo que muestra que el sensor responde a cambios reales del ambiente.
+En el registro continuo (Fig.~\ref{fig:dht}), la temperatura se mantuvo entre 27,3 y 29,9~$^\circ$C y la humedad relativa entre 49,2 y 78,9~\%. Al soplar el sensor, la humedad subi\'o de 54,1 a 70,5~\% en unos 9~s y volvi\'o a menos de 54~\% unos 30~s despu\'es. Al sostenerlo entre los dedos, la temperatura subi\'o de 27,6 a 29,9~$^\circ$C en unos 50~s, con picos de humedad de hasta 78,9~\%, probablemente por la respiraci\'on y la piel cercanas; en los \'ultimos 40~s del registro baj\'o solo 0,7~$^\circ$C. Estos tiempos muestran que el sensor responde a cambios reales del ambiente, pero con una inercia t\'ermica de decenas de segundos, que no afecta al riego porque la temperatura del aire no interviene en la decisi\'on.
+
+En la prueba de intervalos, cada medici\'on del DHT22 tard\'o 272~ms y no hubo errores en ninguno de los cuatro intervalos. Sin embargo, la proporci\'on de lecturas iguales a la anterior subi\'o de 3 de 10 con 2~s a 6 de 10 con 1~s y a 8 de 10 con 0,5 y 0,2~s. Es decir, por debajo de 2~s el sensor no falla, pero repite valores, lo que coincide con el intervalo m\'inimo de 2~s de su hoja de datos~\cite{dht22} y justifica el l\'imite que impone la clase \texttt{SensorDHT11}.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figuras/dht22_serie.pdf}
-\caption{Registro de 3~min del DHT22. La l\'inea continua es la temperatura y la discontinua la humedad relativa; las l\'ineas verticales marcan el soplo (30~s) y el contacto con la mano (90~s).}
+\caption{Registro de 3~min del DHT22. Las zonas sombreadas marcan las respuestas observadas: (a) al soplo y (b) al sostener el sensor entre los dedos.}
 \label{fig:dht}
 \end{figure}
 
-El sensor ultras\'onico (Fig.~\ref{fig:hc}) midi\'o 5,440~cm en promedio durante el tramo est\'atico de 84 lecturas, con una desviaci\'on est\'andar de 0,018~cm, un error medio de 0,74~\% y un error m\'aximo de 2,91~\%. Como la referencia tiene una resoluci\'on de 0,1~cm, los errores menores de 1~\% est\'an dentro de su propia incertidumbre. Este resultado es coherente con la precisi\'on de 1 a 2~cm reportada para el monitoreo del nivel en canales~\cite{borankulova2025}. En la parte din\'amica aparecieron cuatro lecturas de 107 a 224~cm cuando la mano sali\'o del campo del sensor, y dos lecturas sin eco que el programa reintent\'o; estas lecturas no afectan el nivel porque \eqref{eq:nivel} limita la distancia a la altura del tanque.
+\subsection{Sensor de nivel}
+En el tramo con el objeto quieto (Fig.~\ref{fig:hc}), el sensor ultras\'onico midi\'o 5,440~cm en promedio en 84 lecturas, con una desviaci\'on est\'andar de 0,018~cm, un error medio de 0,74~\% y un error m\'aximo de 2,91~\%. Como la referencia tiene una resoluci\'on de 0,1~cm, los errores menores de 1~\% est\'an dentro de su propia incertidumbre. En los primeros 12~s, antes de mover la mano, las diez lecturas estuvieron entre 5,191 y 5,196~cm, lo que confirma la buena repetibilidad, aunque no se registr\'o la referencia de esa posici\'on.
+
+Mientras se mov\'ia la mano aparecieron cuatro lecturas de m\'as de 100~cm (entre 107 y 224~cm), probablemente cuando el eco no ven\'ia de la mano sino de una superficie m\'as lejana, y dos ciclos con reintento por falta de eco, visibles como intervalos de unos 2,2~s. Estas lecturas no afectan el nivel calculado, porque \eqref{eq:nivel} limita la distancia a la altura del tanque, aunque s\'i pueden hacer que un tanque se reporte vac\'io por un instante. Un filtro de mediana sobre las \'ultimas lecturas las eliminar\'ia sin retrasar mucho la respuesta.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figuras/hcsr04_serie.pdf}
-\caption{Registro de 3~min del HC-SR04 en escala logar\'itmica. La zona sombreada es el tramo est\'atico con el objeto a 5,4~cm.}
+\caption{Registro de 3~min del HC-SR04 en escala logar\'itmica. La zona sombreada es el tramo con el objeto quieto y la l\'inea punteada, la referencia de 5,4~cm.}
 \label{fig:hc}
 \end{figure}
 
@@ -330,10 +381,10 @@ El sensor ultras\'onico (Fig.~\ref{fig:hc}) midi\'o 5,440~cm en promedio durante
 \toprule
 Medida & DHT22 & HC-SR04 \\
 \midrule
-Referencia & 25,92~$^\circ$C (7 en 1) & 5,4~cm (regla) \\
+Referencia & 25,92~$^\circ$C (7 en 1) & 5,4~cm (montaje) \\
 Promedio medido & 26,50~$^\circ$C & 5,440~cm \\
 Error medio, ec.~\eqref{eq:error} & 2,24~\% & 0,74~\% \\
-Desviaci\'on est\'andar (tramo est\'atico) & -- & 0,018~cm \\
+Desv. est\'andar (objeto quieto) & -- & 0,018~cm \\
 Lecturas para el error & 5 & 84 \\
 Intervalo configurado & 2~s & 1~s \\
 Intervalo medio medido & 2,273~s & 1,169~s \\
@@ -343,19 +394,33 @@ Filas en 3~min & 79 & 153 \\
 \end{table}
 
 \subsection{Comunicaci\'on y periodo de muestreo}
-El intervalo medio entre lecturas fue de 2,273~s para un intervalo configurado de 2~s y de 1,169~s para uno de 1~s. La diferencia no se debe a tramas perdidas: el n\'umero de filas coincide con la duraci\'on dividida entre el intervalo real. Se debe a que el ciclo suma el tiempo de medici\'on y env\'io, cerca de 0,27~s con el DHT22, y a los reintentos ocasionales del ultras\'onico. Por eso conviene calcular las tasas con el periodo medido y no con el configurado. El programa del sistema completo sigue el mismo esquema, con una trama cada 2~s m\'as el tiempo de las lecturas. Un periodo de alrededor de 2~s es suficiente para el riego, cuya din\'amica es de minutos.
+El intervalo medio entre lecturas fue de 2,273~s para un intervalo configurado de 2~s y de 1,169~s para uno de 1~s. La diferencia no se debe a tramas perdidas: el n\'umero de filas coincide con la duraci\'on dividida entre el intervalo real. Se debe a que la espera se suma al tiempo de medici\'on y env\'io; con el DHT22, los 272~ms de cada medici\'on explican casi toda la diferencia de 0,273~s, y con el ultras\'onico la suman el promedio de tres mediciones y los reintentos. Por eso conviene calcular las tasas con el periodo medido y no con el configurado. En el programa del sistema completo, la consulta Modbus a 4800~baudios a\~nade al menos el tiempo de la consulta y la respuesta (27~bytes, unos 62~ms) m\'as la demora del sensor en responder, que no se midi\'o. Un periodo de alrededor de 2~s es suficiente para el riego, cuya din\'amica es de minutos.
+
+\subsection{Comparaci\'on con la literatura}
+El error del DHT22 frente a la referencia es mayor que el reportado en condiciones de laboratorio. Salamone \textit{et al.}~\cite{salamone2022} compararon siete termohigr\'ometros de bajo costo con sensores de referencia y obtuvieron para el DHT22 un $R^2$ de 0,9999 en temperatura y de 0,997 en humedad, con el mejor resultado de humedad del grupo. Esto sugiere que gran parte de la diferencia observada aqu\'i viene de usar otro sensor de bajo costo como referencia, y no de una falla del DHT22.
+
+En el nivel, la repetibilidad de 0,018~cm es muy inferior a la precisi\'on de 1 a 2~cm reportada por Borankulova \textit{et al.}~\cite{borankulova2025} en un canal; la diferencia es esperable, porque aqu\'i se midi\'o un objeto s\'olido y quieto a 5~cm y no una superficie de agua a mayor distancia. Debe considerarse adem\'as el efecto de la temperatura. Con la relaci\'on isentr\'opica $c = \sqrt{\kappa R T}$~\cite{li2024}, la velocidad del sonido en el aire pasa de unos 343~m/s a 20~$^\circ$C a unos 347 a 349~m/s entre 27 y 30~$^\circ$C, las temperaturas que registr\'o el DHT22 minutos antes en el mismo lugar. Si el aire estaba a esa temperatura, la ecuaci\'on~\eqref{eq:distancia} habr\'ia subestimado la distancia entre un 1,2 y un 1,7~\%, y la distancia corregida ser\'ia de unos 5,51~cm. Por eso, el acuerdo con la referencia debe leerse con cautela, y el sistema podr\'ia usar la temperatura del DHT22 para corregir la velocidad del sonido sin a\~nadir hardware.
+
+En cuanto al costo, los trabajos revisados reportan nodos de 62~USD~\cite{abdelmoneim2025let}, 79~USD~\cite{abba2019} y 105~USD~\cite{lopez2022}, frente a 800 a 1000~USD de una estaci\'on comercial de nivel~\cite{lopez2022}. TecnoSoil usa componentes de la misma gama, pero su costo no se ha medido todav\'ia, por lo que no se compara aqu\'i.
+
+Finalmente, los resultados de otros grupos refuerzan la cautela con el NPK. Estrada \textit{et al.}~\cite{estrada} hallaron un $R^2$ de 0,05 para el nitr\'ogeno de sensores port\'atiles de bajo costo, y Baldi \textit{et al.}~\cite{baldi2026} no encontraron correlaci\'on significativa con el laboratorio en m\'as de 160 determinaciones; adem\'as, observaron que las sondas reportaban N, P y K en proporciones casi fijas entre s\'i y que respond\'ian a nutrientes ausentes en la soluci\'on. Por eso, en TecnoSoil los valores de NPK se muestran y se usan para sugerir cultivos, pero no para decidir el riego ni la fertilizaci\'on.
 
 \subsection{Limitaciones}
-El trabajo tiene varias limitaciones. Primero, el sensor 7 en 1 no se ha calibrado contra an\'alisis de laboratorio; Estrada \textit{et al.}~\cite{estrada} encontraron que los sensores de fertilidad port\'atiles de bajo costo pueden tener una correlaci\'on muy baja con el laboratorio (por ejemplo, $R^2 = 0{,}05$ para el nitr\'ogeno), por lo que los valores de NPK deben tomarse como indicativos. Segundo, la referencia de temperatura fue otro sensor de bajo costo. Tercero, las pruebas se hicieron en interiores y con una sola maceta, sin evaluar el ahorro de agua ni el rendimiento de un cultivo. Cuarto, los rangos de la base de cultivos, salvo los ajustes de f\'osforo y potasio descritos, deben contrastarse con m\'as fuentes agron\'omicas regionales. Por \'ultimo, la conexi\'on por cable limita la distancia entre el computador y el campo.
+\label{sec:limitaciones}
+El trabajo tiene varias limitaciones. Primero, el sensor 7 en 1 no se ha calibrado contra an\'alisis de laboratorio, por lo que sus valores de NPK deben tomarse como indicativos~\cite{estrada,baldi2026}. Segundo, la referencia de temperatura fue otro sensor de bajo costo y la de distancia tiene una resoluci\'on de 0,1~cm. Tercero, las pruebas se hicieron con un solo montaje y una sola maceta, sin evaluar el ahorro de agua ni el rendimiento de un cultivo, y el ultras\'onico no se prob\'o sobre una superficie de agua. Cuarto, los rangos de la base de cultivos, salvo los ajustes de f\'osforo y potasio descritos, no tienen una fuente documentada y deben contrastarse con bases como ECOCROP~\cite{ecocrop} y con fuentes agron\'omicas regionales. Quinto, el costo de los materiales no se ha cuantificado. Por \'ultimo, la conexi\'on por cable limita la distancia entre el computador y el campo.
 
 \section{Conclusiones}
 TecnoSoil integra en un sistema de bajo costo la medici\'on de siete variables del suelo por Modbus, el ambiente, el nivel del tanque, el riego autom\'atico con pausa por falta de agua y la sugerencia de cultivos por reglas. La arquitectura orientada a objetos permiti\'o cambiar sensores reales por simulados y extender la l\'ogica para la interfaz sin modificarla, y las 33 pruebas unitarias pasaron. El sensor ultras\'onico midi\'o con un error medio de 0,74~\% y una desviaci\'on de 0,018~cm, y el DHT22 se desvi\'o 0,58~$^\circ$C de la referencia, valores adecuados para el control del riego.
 
-Como trabajo futuro se propone calibrar el sensor 7 en 1 con an\'alisis de laboratorio de suelos de la regi\'on, medir el ahorro de agua en una prueba de campo con cultivo, y agregar un enlace inal\'ambrico de largo alcance para instalar el nodo lejos del computador.
+Las pruebas tambi\'en mostraron puntos concretos de mejora: el DHT22 repite valores con intervalos menores de 2~s, el periodo real de muestreo supera al configurado por el tiempo de medici\'on, y el ultras\'onico produce lecturas lejanas espor\'adicas que pueden marcar el tanque vac\'io por un instante.
+
+Como trabajo futuro se propone calibrar el sensor 7 en 1 con an\'alisis de laboratorio de suelos de la regi\'on, documentar los rangos de la base de cultivos con fuentes agron\'omicas, corregir la velocidad del sonido con la temperatura del DHT22 y filtrar el nivel con una mediana, medir el costo de los materiales y el ahorro de agua en una prueba de campo con cultivo, y agregar un enlace inal\'ambrico de largo alcance para instalar el nodo lejos del computador.
 
 \begin{thebibliography}{99}
 
 \bibitem{fao2025} FAO, \textit{El estado de los recursos de tierras y aguas del mundo para la alimentaci\'on y la agricultura 2025}. Roma, Italia: FAO, 2025, doi: 10.4060/cd7488es.
+
+\bibitem{lopez2022} E. L\'opez, C. Vionnet, P. Ferrer-Cid, J. M. Barcelo-Ordinas, J. Garcia-Vidal, G. Contini, J. Prodolliet y J. Maiztegui, ``A low-power IoT device for measuring water table levels and soil moisture to ease increased crop yields,'' \textit{Sensors}, vol. 22, no. 18, art. 6840, 2022, doi: 10.3390/s22186840.
 
 \bibitem{garcia2020} L. Garc\'ia, L. Parra, J. M. Jimenez, J. Lloret y P. Lorenz, ``IoT-based smart irrigation systems: An overview on the recent trends on sensors and IoT systems for irrigation in precision agriculture,'' \textit{Sensors}, vol. 20, no. 4, art. 1042, 2020, doi: 10.3390/s20041042.
 
@@ -371,6 +436,8 @@ Como trabajo futuro se propone calibrar el sensor 7 en 1 con an\'alisis de labor
 
 \bibitem{estrada} O. Estrada, G. Ramos, M. Lizarazo y D. Jim\'enez, ``Low-cost portable soil fertility sensors: Myth or reality?,'' Alianza Bioversity International y CIAT, CGIAR, informe t\'ecnico. [En l\'inea]. Disponible: \url{https://cgspace.cgiar.org/server/api/core/bitstreams/fe955214-2ee7-490a-9f63-1d5a7fa09f96/content}
 
+\bibitem{baldi2026} E. Baldi, M. Quartieri, G. Chiarelli, A. Tassinari, G. N. Larocca, M. Messini y M. Toselli, ``Evaluation of the reliability of in situ, real-time probes for precise determination of nitrogen, phosphorus and potassium in agricultural crops,'' \textit{Horticulturae}, vol. 12, art. 898, 2026, doi: 10.3390/horticulturae12070898.
+
 \bibitem{tsiropoulos2022} Z. Tsiropoulos, E. Skoubris, S. Fountas, I. Gravalos y T. Gemtos, ``Development of an energy efficient and fully autonomous low-cost IoT system for irrigation scheduling in water-scarce areas using different water sources,'' \textit{Agriculture}, vol. 12, no. 7, art. 1044, 2022, doi: 10.3390/agriculture12071044.
 
 \bibitem{dafonte2024} J. Dafonte, M. \'A. Gonz\'alez, E. Comesa\~na, M. T. Teijeiro y J. J. Cancela, ``Soil water status monitoring system with proximal low-cost sensors and LoRa technology for smart water irrigation in woody crops,'' \textit{Sensors}, vol. 24, no. 24, art. 8104, 2024, doi: 10.3390/s24248104.
@@ -380,6 +447,10 @@ Como trabajo futuro se propone calibrar el sensor 7 en 1 con an\'alisis de labor
 \bibitem{ou2025} G. Ou, Y. Chen, Y. Han, Y. Sun, S. Zheng y R. Ma, ``Design and experiment of an Internet of Things-based wireless system for farmland soil information monitoring,'' \textit{Agriculture}, vol. 15, no. 5, art. 467, 2025, doi: 10.3390/agriculture15050467.
 
 \bibitem{borankulova2025} G. Borankulova \textit{et al.}, ``Development of real-time water-level monitoring system for agriculture,'' \textit{Sensors}, vol. 25, no. 17, art. 5564, 2025, doi: 10.3390/s25175564.
+
+\bibitem{jan2022} F. Jan, N. Min-Allah, S. Saeed, S. Z. Iqbal y R. Ahmed, ``IoT-based solutions to monitor water level, leakage, and motor control for smart water tanks,'' \textit{Water}, vol. 14, no. 3, art. 309, 2022, doi: 10.3390/w14030309.
+
+\bibitem{comegna2024} A. Comegna, S. B. M. Hassan y A. Coppola, ``Development and application of an IoT-based system for soil water status monitoring in a soil profile,'' \textit{Sensors}, vol. 24, no. 9, art. 2725, 2024, doi: 10.3390/s24092725.
 
 \bibitem{postolache2023} S. Postolache, P. Sebasti\~ao, V. Viegas, O. Postolache y F. Cercas, ``IoT-based systems for soil nutrients assessment in horticulture,'' \textit{Sensors}, vol. 23, no. 1, art. 403, 2023, doi: 10.3390/s23010403.
 
@@ -391,6 +462,8 @@ Como trabajo futuro se propone calibrar el sensor 7 en 1 con an\'alisis de labor
 
 \bibitem{saha2025} G. Saha, F. Shahrin, F. H. Khan, M. M. Meshkat y A. K. M. A. Azad, ``Smart IoT-driven precision agriculture: Land mapping, crop prediction, and irrigation system,'' \textit{PLoS One}, vol. 20, no. 3, art. e0319268, 2025, doi: 10.1371/journal.pone.0319268.
 
+\bibitem{ecocrop} FAO, ``ECOCROP.'' [En l\'inea]. Disponible: \url{https://www.fao.org/land-water/resources/tools/databases/ecocrop/en}
+
 \bibitem{esp32s3} Espressif Systems, ``ESP32-S3 series datasheet.'' [En l\'inea]. Disponible: \url{https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf}
 
 \bibitem{modbus} Modbus Organization, ``MODBUS over serial line: Specification and implementation guide V1.02,'' 2006. [En l\'inea]. Disponible: \url{https://modbus.org/docs/Modbus_over_serial_line_V1_02.pdf}
@@ -401,9 +474,13 @@ Como trabajo futuro se propone calibrar el sensor 7 en 1 con an\'alisis de labor
 
 \bibitem{hcsr04} Elecfreaks, ``Ultrasonic ranging module HC-SR04,'' hoja de datos. [En l\'inea]. Disponible: \url{https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf}
 
+\bibitem{li2024} S. Li, W. Gao y W. Liu, ``A novel temperature drift compensation algorithm for liquid-level measurement systems,'' \textit{Micromachines}, vol. 16, no. 1, art. 24, 2025, doi: 10.3390/mi16010024.
+
 \bibitem{l298} STMicroelectronics, ``L298: Dual full-bridge driver,'' hoja de datos. [En l\'inea]. Disponible: \url{https://www.st.com/resource/en/datasheet/l298.pdf}
 
 \bibitem{micropython} MicroPython, ``Quick reference for the ESP32.'' [En l\'inea]. Disponible: \url{https://docs.micropython.org/en/latest/esp32/quickref.html}
+
+\bibitem{repl} MicroPython, ``The MicroPython interactive interpreter mode (aka REPL).'' [En l\'inea]. Disponible: \url{https://docs.micropython.org/en/latest/reference/repl.html}
 
 \bibitem{python} Python Software Foundation, ``The Python standard library: abc, dataclasses y unittest.'' [En l\'inea]. Disponible: \url{https://docs.python.org/3/library/}
 
@@ -411,11 +488,13 @@ Como trabajo futuro se propone calibrar el sensor 7 en 1 con an\'alisis de labor
 
 \bibitem{pyserial} C. Liechti, ``pySerial documentation.'' [En l\'inea]. Disponible: \url{https://pyserial.readthedocs.io/}
 
-\bibitem{cenicafe} Cenicaf\'e, \textit{Caracterizaci\'on de la fertilidad de los suelos de la zona cafetera de Colombia: departamento de Risaralda}. Manizales, Colombia: Centro Nacional de Investigaciones de Caf\'e, 2025. [En l\'inea]. Disponible: \url{https://publicaciones.cenicafe.org/index.php/libros_manuales/article/download/3668/3789/3383}
+\bibitem{cenicafe} Cenicaf\'e, \textit{Caracterizaci\'on de la fertilidad de los suelos de la zona cafetera de Colombia: departamento de Risaralda}. Centro Nacional de Investigaciones de Caf\'e, 2025. [En l\'inea]. Disponible: \url{https://publicaciones.cenicafe.org/index.php/libros_manuales/article/download/3668/3789/3383}
 
 \bibitem{magyp} Ministerio de Agricultura, Ganader\'ia y Pesca de Argentina, ``Valores de referencia para el diagn\'ostico de an\'alisis de suelos.'' [En l\'inea]. Disponible: \url{https://www.magyp.gob.ar/brechaproductiva/_pdf/valores-de-referencia-para-diagnostico-de-suelos.pdf}
 
 \bibitem{udel} University of Delaware Cooperative Extension, ``Interpreting soil phosphorus and potassium tests,'' hoja informativa. [En l\'inea]. Disponible: \url{https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Interpreting-Soil-Phosphorus-and-Potassium-Tests.pdf}
+
+\bibitem{salamone2022} F. Salamone, G. Chinazzo, L. Danza, C. Miller, S. Sibilio y M. Masullo, ``Low-cost thermohygrometers to assess thermal comfort in the built environment: A laboratory evaluation of their measurement performance,'' \textit{Buildings}, vol. 12, no. 5, art. 579, 2022, doi: 10.3390/buildings12050579.
 
 \end{thebibliography}
 

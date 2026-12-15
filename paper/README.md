@@ -1,8 +1,8 @@
 # Artículo en formato IEEE
 
 - `tecnosoil_ieee.tex`: fuente LaTeX con la plantilla `IEEEtran` (revista, dos columnas).
-- `tecnosoil_ieee.pdf`: versión compilada (6 páginas).
-- `figuras/`: gráficas generadas con los CSV de `laboratorios/lab2_interfaz/resultados`, fotos del montaje y captura de la interfaz.
+- `tecnosoil_ieee.pdf`: versión compilada (8 páginas, 39 referencias).
+- `figuras/`: gráficas generadas con los CSV de `laboratorios/lab2_interfaz/resultados` (script `figuras/generar_figuras.py`), fotos del montaje y captura de la interfaz.
 
 ## Cómo compilar
 
@@ -22,8 +22,11 @@ También se puede subir la carpeta a Overleaf y compilar con pdfLaTeX.
 | DHT22 frente al 7 en 1 (26,50 frente a 25,92 °C; 2,24 %) | `laboratorios/lab1_sensores/resultados/05_registro_dht22_referencia.txt` |
 | HC-SR04: 5,440 cm, desviación de 0,018 cm y error de 0,74 % en 84 lecturas | `laboratorios/lab2_interfaz/resultados/lecturas_HCSR04_20261117_151013.csv` (tramo de 84 a 180 s) |
 | Registro de 3 min del DHT22 e intervalos de 2,273 s y 1,169 s | `laboratorios/lab2_interfaz/resultados/*.csv` |
+| Referencia de 5,4 cm del ultrasonido (confirmada en el montaje) | `laboratorios/lab1_sensores/Informe_Laboratorio_1.pdf` |
+| 272 ms por medición del DHT22 y valores repetidos con intervalos cortos | `laboratorios/lab1_sensores/resultados/07_prueba_intervalo_dht22.txt` |
+| Detalles del protocolo (tramas, tiempos de seguridad, carga por REPL) | `app/esp32_puente.py` y `app/esp32_tecnosoil.py` |
 | 33 pruebas unitarias aprobadas | `app/test_tecnosoil.py` (`python -m unittest -v test_tecnosoil`) |
-| Umbrales de P y K | Cenicafé (2025), MAGyP y Universidad de Delaware (referencias 29 a 31) |
+| Umbrales de P y K | Cenicafé (2025), MAGyP y Universidad de Delaware (referencias 36 a 38) |
 
 ## Pendientes antes de enviarlo
 
